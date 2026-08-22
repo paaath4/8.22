@@ -1,5 +1,6 @@
 #include "can.h"
 #include "dj_motor.h"
+#include "ZDrive.h"
 
 void HAL_CAN_RxFifo0MsgPendingCallback(CAN_HandleTypeDef *hcan)
 {
@@ -13,5 +14,9 @@ void HAL_CAN_RxFifo0MsgPendingCallback(CAN_HandleTypeDef *hcan)
         /* DJI电机反馈帧 0x201~0x208 */
         DJmotor_Receive(RxHeader, RxData);
     }
-    
+    else if (hcan->Instance == CAN2)
+    {
+        /* ZDrive反馈帧 */
+        ZdriveReceive(RxHeader, RxData);
+    }
 }

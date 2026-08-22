@@ -26,6 +26,7 @@
 /* Private includes ----------------------------------------------------------*/
 /* USER CODE BEGIN Includes */
 #include "dj_motor.h"
+#include "ZDrive.h"
 /* USER CODE END Includes */
 
 /* Private typedef -----------------------------------------------------------*/
@@ -99,6 +100,13 @@ int main(void)
   for (uint8_t i = 0; i < USE_DJNUM; i++)
   {
     DJmotor[i].Begin = true;
+  }
+
+  ZdriveInit();
+  Zdrive_CAN_Init();
+  for (uint8_t i = 0; i < MOTOR_ZDRIVE_COUNT; i++)
+  {
+    Zmotor[i].Begin = true;
   }
   /* USER CODE END 2 */
 

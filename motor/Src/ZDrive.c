@@ -1,95 +1,49 @@
 /**
  * @file    ZDrive.c
- * @brief   ZDrive J60/Z-Smart motor driver, ported from R2 chassis.
+ * @brief   ZDrive J60/Z-Smart motor driver
+ * @note    
+ * 
  */
 #include "includes.h"
 #include "ZDrive.h"
-#include "FD_Canqueue.h"
-
-// #if USE_ZMDR
+#include "can.h"
 
 Zdrive Zmotor[USE_ZDRIVE_NUM];
 
-bool CanFullFlag = false; // 发送队列满标志,由 Zdrive_Enqueue() 置位
-
-// 电机落在哪一路 CAN:SPLIT_COUNT = 0 时全部走第一路,否则前 SPLIT_COUNT 个走第一路
-static inline bool is_Zdrive_OnFirstBus(uint32_t motor_index)
-{
-    return (MOTOR_ZDRIVE_SPLIT_COUNT == 0U) ||
-           (motor_index < MOTOR_ZDRIVE_SPLIT_COUNT);
-}
-
-// 判断 ID(1-based)的电机是否挂在 bus(0=FDCAN1,1=FDCAN2,2=FDCAN3)上
-static inline bool Zdrive_IdOnBus(uint32_t id, uint8_t bus)
-{
-    uint8_t cfg_bus = is_Zdrive_OnFirstBus(id - 1U) ? (uint8_t)MOTOR_ZDRIVE_CAN_BUS_1
-                                                    : (uint8_t)MOTOR_ZDRIVE_CAN_BUS_2;
-    return cfg_bus == bus;
-}
-// 获取电机的发送队列,根据电机 ID(0-based)判断挂在哪一路 CAN 上
-static FDCAN_SendQueueType *Zdrive_GetTxQueue(uint32_t motor_index)
-{
-    uint8_t bus = is_Zdrive_OnFirstBus(motor_index) ? (uint8_t)MOTOR_ZDRIVE_CAN_BUS_1
-                                                    : (uint8_t)MOTOR_ZDRIVE_CAN_BUS_2;
-
-    if (bus == 0U)
-    {
-        return &CAN1_Txqueue;
-    }
-    if (bus == 2U)
-    {
-        return &CAN3_Txqueue;
-    }
-    return &CAN2_Txqueue;
-}
-
-// 拆分是否生效(第二路总线上有电机)
-static inline bool Zdrive_SplitActive(void)
-{
-    return (MOTOR_ZDRIVE_SPLIT_COUNT > 0U) &&
-           (MOTOR_ZDRIVE_SPLIT_COUNT < MOTOR_ZDRIVE_COUNT) &&
-           (MOTOR_ZDRIVE_CAN_BUS_2 != MOTOR_ZDRIVE_CAN_BUS_1);
-}
-
 static const uint8_t s_empty_data[1] = {0};
 
-// 入队:按帧 ID 解析所属总线队列(ID 1..8 各自解析,0xFU 广播两路都发);
-// 满队列置 Can2FullFlag 并丢弃,行为与直接写入一致
+/* 发送一帧：直接发到 CAN2（ZDrive 挂 CAN2） */
 static void Zdrive_Enqueue(uint32_t id, uint8_t dlc, const uint8_t *data)
 {
-    FDCAN_RxHeaderTypeDef header;
-    FDCAN_SendQueueType *queues[2];
-    uint8_t queue_cnt;
+    CAN_TxHeaderTypeDef tx_header = {0};
 
-    header.Identifier = id;
-    header.IdType = FDCAN_STANDARD_ID;
-    header.DataLength = dlc;
+    tx_header.StdId = id;
+    tx_header.IDE   = CAN_ID_STD;   /* 标准帧 */
+    tx_header.RTR   = CAN_RTR_DATA; /* 数据帧 */
+    tx_header.DLC   = dlc;          /* 0=读，4/8=写 */
 
-    if ((id & 0xFU) == 0xFU)
-    {
-        queues[0] = Zdrive_GetTxQueue(0);
-        queue_cnt = 1U;
-        if (Zdrive_SplitActive())
-        {
-            queues[1] = Zdrive_GetTxQueue(MOTOR_ZDRIVE_SPLIT_COUNT);
-            queue_cnt = 2U;
-        }
-    }
-    else
-    {
-        queues[0] = Zdrive_GetTxQueue((id & 0xFU) - 1U);
-        queue_cnt = 1U;
-    }
+    HAL_CAN_AddTxMessage(&hcan2, &tx_header, (uint8_t *)data, NULL);
+}
 
-    for (uint8_t k = 0U; k < queue_cnt; k++)
-    {
-        if (CAN_Queue_IfFull(queues[k]))
-        {
-            CanFullFlag = true;
-            continue;
-        }
-        CAN_Enqueue(queues[k], header, (uint8_t *)data);
-    }
+/* CAN2 初始化：滤波器 + 启动 + 接收中断（ZDrive 挂 CAN2，PB5/PB6） */
+void Zdrive_CAN_Init(void)
+{
+    CAN_FilterTypeDef sFilterConfig = {0};
+
+    sFilterConfig.FilterBank = 14;                 /* CAN2 的滤波器从 bank 14 开始(CAN1 用 0~13) */
+    sFilterConfig.FilterMode = CAN_FILTERMODE_IDMASK;
+    sFilterConfig.FilterScale = CAN_FILTERSCALE_32BIT;
+    sFilterConfig.FilterIdHigh = 0x0000;
+    sFilterConfig.FilterIdLow = 0x0000;
+    sFilterConfig.FilterMaskIdHigh = 0x0000;
+    sFilterConfig.FilterMaskIdLow = 0x0000;        /* 全收标准帧，驱动内按 ID 过滤 */
+    sFilterConfig.FilterFIFOAssignment = CAN_RX_FIFO0;
+    sFilterConfig.FilterActivation = ENABLE;
+    sFilterConfig.SlaveStartFilterBank = 14;
+    HAL_CAN_ConfigFilter(&hcan2, &sFilterConfig);
+
+    HAL_CAN_Start(&hcan2);                                             /* 启动 CAN2 */
+    HAL_CAN_ActivateNotification(&hcan2, CAN_IT_RX_FIFO0_MSG_PENDING); /* 开接收中断 */
 }
 
 void ZdriveInit(void)
@@ -143,21 +97,20 @@ void ZdriveSet(float data, uint8_t id, uint8_t set_code)
     Zdrive_Enqueue(id | ((uint32_t)set_code << 4U), 4U, (const uint8_t *)&data);
 }
 
-void ZdriveReceive(FDCAN_RxHeaderTypeDef Rxheader, uint8_t *Rx_Data, uint8_t bus)
+void ZdriveReceive(CAN_RxHeaderTypeDef Rxheader, uint8_t *Rx_Data)
 {
-    uint32_t control_id = (uint32_t)(Rxheader.Identifier & 0xFU);
-    uint32_t operation_id = Rxheader.Identifier >> 4U;
+    uint32_t control_id = (uint32_t)(Rxheader.StdId & 0xFU);
+    uint32_t operation_id = Rxheader.StdId >> 4U;
     float tmp_pos = 0.0f;
     int16_t tmp_vel = 0;
     int16_t tmp_cur = 0;
 
-    /* ZDrive frames are standard IDs below 0x400.  VESC status frames on the
-       same bus use standard IDs >= 0x0900 and must not be parsed here. */
-    if (Rxheader.IdType != FDCAN_STANDARD_ID)
+    /* 标准帧；ID < 0x400（高 ID 帧如 VESC 0x900+ 不解析） */
+    if (Rxheader.IDE != CAN_ID_STD)
     {
         return;
     }
-    if ((Rxheader.Identifier >> 8U) >= 9U)
+    if ((Rxheader.StdId >> 8U) >= 9U)
     {
         return;
     }
@@ -167,14 +120,9 @@ void ZdriveReceive(FDCAN_RxHeaderTypeDef Rxheader, uint8_t *Rx_Data, uint8_t bus
         return;
     }
 
-    // 该 ID 按配置不在这条总线上(如同总线的 DJI 反馈 0x201..0x204)→ 丢弃
-    if (!Zdrive_IdOnBus(control_id, bus))
-    {
-        return;
-    }
     uint32_t motor_index = control_id - 1U;
 
-    if (Rxheader.DataLength == FDCAN_DLC_BYTES_4)
+    if (Rxheader.DLC == 4)
     {
         switch (operation_id)
         {
@@ -236,7 +184,7 @@ void ZdriveReceive(FDCAN_RxHeaderTypeDef Rxheader, uint8_t *Rx_Data, uint8_t bus
             break;
         }
     }
-    else if (Rxheader.DataLength == FDCAN_DLC_BYTES_8)
+    else if (Rxheader.DLC == 8)
     {
         memcpy(&tmp_pos, Rx_Data, sizeof(float));
 
@@ -394,7 +342,6 @@ void ZdriveParamConfig(uint8_t id, ZdriveParam param)
    驱动尚未确认目标模式,持续下发 Mode 命令并查询,直至 read == set 进入运行。
    各模式可在切换期间预处理设定值(如 Speed 清零、Position 对齐当前 posIn),
    确认前不执行周期指令。 */
-// 可以放小巧思
 static void Zdrive_SwitchMachine(Zdrive *motor, uint8_t id)
 {
     switch (motor->mode)
@@ -463,7 +410,7 @@ static void Zdrive_RunMachine(Zdrive *motor, uint8_t id)
     }
 }
 
-// 错误处理:err != Well 时在此处理,内容暂空白(错误码定义见 ZdriveErr)
+/* 错误处理:err != Well 时在此处理,内容暂空白(错误码定义见 ZdriveErr) */
 static void Zdrive_ErrHandle(Zdrive *motor)
 {
     if (motor->statusFlag.err == Zdrive_Well)
@@ -500,9 +447,7 @@ void ZdriveFunc(void)
         Zdrive_RunMachine(&Zmotor[i], (uint8_t)(i + 1U));
     }
 
-    // 任何时候都执行的 ask:广播查询反馈,入队时自动覆盖两条总线
+    // 任何时候都执行的 ask:广播查询反馈
     ZdriveAsk(0, Pur);
-    // ZdriveAsk(0, PosIn);
     ZdriveAsk(0, Vel);
 }
-// #endif /* USE_ZMDR */

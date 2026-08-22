@@ -26,6 +26,7 @@
 /* Private includes ----------------------------------------------------------*/
 /* USER CODE BEGIN Includes */
 #include "dj_motor.h"
+#include "ZDrive.h"
 /* USER CODE END Includes */
 
 /* Private typedef -----------------------------------------------------------*/

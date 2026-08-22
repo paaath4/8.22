@@ -8,7 +8,6 @@
 #include <stdbool.h>
 #include <stdlib.h>
 #include "main.h"
-#include "FD_Canqueue.h"
 #include "motor_config.h"
 
 #ifdef __cplusplus
@@ -169,8 +168,9 @@ extern "C"
     extern Zdrive Zmotor[USE_ZDRIVE_NUM];
 
     void ZdriveInit(void);
+    void Zdrive_CAN_Init(void); /* CAN2 初始化：滤波器+启动+接收中断（ZDrive 挂 CAN2） */
     void ZdriveFunc(void);
-    void ZdriveReceive(FDCAN_RxHeaderTypeDef Rxheader, uint8_t *Rx_data, uint8_t bus);
+    void ZdriveReceive(CAN_RxHeaderTypeDef Rxheader, uint8_t *Rx_data);
     void ZdriveSet(float data, uint8_t id, uint8_t set_code);
     void ZdriveAsk(uint8_t id, uint8_t ask_code);
     void ZdriveSetPVT(float speed, float angle, uint8_t id);
