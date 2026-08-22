@@ -43,6 +43,9 @@
 822\freertos.o: ../Drivers/STM32F4xx_HAL_Driver/Inc/stm32f4xx_hal_uart.h
 822\freertos.o: ../Middlewares/Third_Party/FreeRTOS/Source/CMSIS_RTOS_V2/cmsis_os.h
 822\freertos.o: ../Middlewares/Third_Party/FreeRTOS/Source/CMSIS_RTOS_V2/cmsis_os2.h
-822\freertos.o: ..\motor\Inc\dj_motor.h
+822\freertos.o: ../motor/Inc/dj_motor.h
 822\freertos.o: D:\keil5\ARM\ARMCC\Bin\..\include\stdbool.h
-822\freertos.o: ..\motor\Inc\pid.h
+822\freertos.o: ../motor/Inc/pid.h
+822\freertos.o: ../motor/Inc/ZDrive.h
+822\freertos.o: D:\keil5\ARM\ARMCC\Bin\..\include\stdlib.h
+822\freertos.o: ../motor/Inc/motor_config.h

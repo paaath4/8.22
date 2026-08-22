@@ -148,10 +148,16 @@ void MX_FREERTOS_Init(void) {
 void Breath_Led(void *argument)
 {
   /* USER CODE BEGIN Breath_Led */
-  /* Infinite loop */
+  /* 正常工作时：两个灯交替闪烁 */
   for(;;)
   {
-    osDelay(1);
+    HAL_GPIO_WritePin(GPIOA, LED_1_Pin, GPIO_PIN_SET);   
+    HAL_GPIO_WritePin(GPIOA, LED_2_Pin, GPIO_PIN_RESET); 
+    osDelay(500);                                       
+
+    HAL_GPIO_WritePin(GPIOA, LED_1_Pin, GPIO_PIN_RESET); 
+    HAL_GPIO_WritePin(GPIOA, LED_2_Pin, GPIO_PIN_SET);   
+    osDelay(500);
   }
   /* USER CODE END Breath_Led */
 }
@@ -166,10 +172,10 @@ void Breath_Led(void *argument)
 void Zdrive(void *argument)
 {
   /* USER CODE BEGIN Zdrive */
-  /* Infinite loop */
   for(;;)
   {
-    osDelay(1);
+    ZdriveFunc();     /* 状态机 */
+    osDelay(1);       /* 1ms = 1kHz 控制周期 */
   }
   /* USER CODE END Zdrive */
 }
@@ -203,10 +209,20 @@ void Djmotor(void *argument)
 void Beep(void *argument)
 {
   /* USER CODE BEGIN Beep */
-  /* Infinite loop */
+  /* 上电时快速响两下 */
   for(;;)
   {
-    osDelay(1);
+    HAL_GPIO_WritePin(GPIOA, BEEP_Pin, GPIO_PIN_SET);  
+    osDelay(100);
+    HAL_GPIO_WritePin(GPIOA, BEEP_Pin, GPIO_PIN_RESET); 
+
+    osDelay(100);
+
+    HAL_GPIO_WritePin(GPIOA, BEEP_Pin, GPIO_PIN_SET);   
+    osDelay(100);
+    HAL_GPIO_WritePin(GPIOA, BEEP_Pin, GPIO_PIN_RESET); 
+
+    osThreadExit(); 
   }
   /* USER CODE END Beep */
 }

@@ -1,5 +1,5 @@
 822\dj_motor.o: ..\motor\Src\dj_motor.c
-822\dj_motor.o: ..\motor\Inc\dj_motor.h
+822\dj_motor.o: ../motor/Inc/dj_motor.h
 822\dj_motor.o: ../Core/Inc/main.h
 822\dj_motor.o: ../Drivers/STM32F4xx_HAL_Driver/Inc/stm32f4xx_hal.h
 822\dj_motor.o: ../Core/Inc/stm32f4xx_hal_conf.h
@@ -34,5 +34,5 @@
 822\dj_motor.o: ../Drivers/STM32F4xx_HAL_Driver/Inc/stm32f4xx_hal_tim_ex.h
 822\dj_motor.o: ../Drivers/STM32F4xx_HAL_Driver/Inc/stm32f4xx_hal_uart.h
 822\dj_motor.o: D:\keil5\ARM\ARMCC\Bin\..\include\stdbool.h
-822\dj_motor.o: ..\motor\Inc\pid.h
+822\dj_motor.o: ../motor/Inc/pid.h
 822\dj_motor.o: ../Core/Inc/can.h

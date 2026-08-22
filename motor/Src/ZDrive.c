@@ -8,7 +8,7 @@
 #include "ZDrive.h"
 #include "can.h"
 
-Zdrive Zmotor[USE_ZDRIVE_NUM];
+ZdriveMotor Zmotor[USE_ZDRIVE_NUM];
 
 static const uint8_t s_empty_data[1] = {0};
 
@@ -342,7 +342,7 @@ void ZdriveParamConfig(uint8_t id, ZdriveParam param)
    驱动尚未确认目标模式,持续下发 Mode 命令并查询,直至 read == set 进入运行。
    各模式可在切换期间预处理设定值(如 Speed 清零、Position 对齐当前 posIn),
    确认前不执行周期指令。 */
-static void Zdrive_SwitchMachine(Zdrive *motor, uint8_t id)
+static void Zdrive_SwitchMachine(ZdriveMotor *motor, uint8_t id)
 {
     switch (motor->mode)
     {
@@ -366,7 +366,7 @@ static void Zdrive_SwitchMachine(Zdrive *motor, uint8_t id)
 }
 
 /* ---- 运行状态机:判断条件 modeRead == mode,按模式执行周期指令 ---- */
-static void Zdrive_RunMachine(Zdrive *motor, uint8_t id)
+static void Zdrive_RunMachine(ZdriveMotor *motor, uint8_t id)
 {
     switch (motor->mode)
     {
@@ -411,7 +411,7 @@ static void Zdrive_RunMachine(Zdrive *motor, uint8_t id)
 }
 
 /* 错误处理:err != Well 时在此处理,内容暂空白(错误码定义见 ZdriveErr) */
-static void Zdrive_ErrHandle(Zdrive *motor)
+static void Zdrive_ErrHandle(ZdriveMotor *motor)
 {
     if (motor->statusFlag.err == Zdrive_Well)
     {

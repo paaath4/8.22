@@ -46,6 +46,9 @@
 822\main.o: ../Core/Inc/can.h
 822\main.o: ../Core/Inc/usart.h
 822\main.o: ../Core/Inc/gpio.h
-822\main.o: ..\motor\Inc\dj_motor.h
+822\main.o: ../motor/Inc/dj_motor.h
 822\main.o: D:\keil5\ARM\ARMCC\Bin\..\include\stdbool.h
-822\main.o: ..\motor\Inc\pid.h
+822\main.o: ../motor/Inc/pid.h
+822\main.o: ../motor/Inc/ZDrive.h
+822\main.o: D:\keil5\ARM\ARMCC\Bin\..\include\stdlib.h
+822\main.o: ../motor/Inc/motor_config.h

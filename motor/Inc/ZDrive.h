@@ -162,10 +162,10 @@ extern "C"
         ZdriveStatus statusFlag;
         ZdrivePVTParam pvtparam;
         volatile bool Begin; /* 初始化完成标志:false 时 Func 跳过该电机,由任务层置 true */
-    } Zdrive;
+    } ZdriveMotor;
 
 #if USE_ZMDR
-    extern Zdrive Zmotor[USE_ZDRIVE_NUM];
+    extern ZdriveMotor Zmotor[USE_ZDRIVE_NUM];
 
     void ZdriveInit(void);
     void Zdrive_CAN_Init(void); /* CAN2 初始化：滤波器+启动+接收中断（ZDrive 挂 CAN2） */

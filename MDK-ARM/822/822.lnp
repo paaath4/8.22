@@ -39,6 +39,7 @@
 "822\dj_motor.o"
 "822\pid.o"
 "822\can_irq.o"
+"822\zdrive.o"
 --strict --scatter "822\822.sct"
 --summary_stderr --info summarysizes --map --load_addr_map_info --xref --callgraph --symbols
 --info sizes --info totals --info unused --info veneers

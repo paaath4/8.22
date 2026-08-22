@@ -33,6 +33,9 @@
 822\can_irq.o: ../Drivers/STM32F4xx_HAL_Driver/Inc/stm32f4xx_hal_tim.h
 822\can_irq.o: ../Drivers/STM32F4xx_HAL_Driver/Inc/stm32f4xx_hal_tim_ex.h
 822\can_irq.o: ../Drivers/STM32F4xx_HAL_Driver/Inc/stm32f4xx_hal_uart.h
-822\can_irq.o: ..\motor\Inc\dj_motor.h
+822\can_irq.o: ../motor/Inc/dj_motor.h
 822\can_irq.o: D:\keil5\ARM\ARMCC\Bin\..\include\stdbool.h
-822\can_irq.o: ..\motor\Inc\pid.h
+822\can_irq.o: ../motor/Inc/pid.h
+822\can_irq.o: ../motor/Inc/ZDrive.h
+822\can_irq.o: D:\keil5\ARM\ARMCC\Bin\..\include\stdlib.h
+822\can_irq.o: ../motor/Inc/motor_config.h
