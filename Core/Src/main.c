@@ -92,6 +92,7 @@ int main(void)
   MX_GPIO_Init();
   MX_CAN1_Init();
   MX_USART1_UART_Init();
+  MX_CAN2_Init();
   /* USER CODE BEGIN 2 */
   DJmotor_Init();
   DJmotor_CAN_Init();
