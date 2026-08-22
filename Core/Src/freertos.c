@@ -25,7 +25,7 @@
 
 /* Private includes ----------------------------------------------------------*/
 /* USER CODE BEGIN Includes */
-
+#include "dj_motor.h"
 /* USER CODE END Includes */
 
 /* Private typedef -----------------------------------------------------------*/
@@ -183,10 +183,11 @@ void Zdrive(void *argument)
 void Djmotor(void *argument)
 {
   /* USER CODE BEGIN Djmotor */
-  /* Infinite loop */
+
   for(;;)
   {
-    osDelay(1);
+    DJmotor_Func();   /* 状态机 */
+    osDelay(1);       /*1kHz控制周期*/
   }
   /* USER CODE END Djmotor */
 }

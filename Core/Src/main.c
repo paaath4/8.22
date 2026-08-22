@@ -25,7 +25,7 @@
 
 /* Private includes ----------------------------------------------------------*/
 /* USER CODE BEGIN Includes */
-
+#include "dj_motor.h"
 /* USER CODE END Includes */
 
 /* Private typedef -----------------------------------------------------------*/
@@ -93,7 +93,12 @@ int main(void)
   MX_CAN1_Init();
   MX_USART1_UART_Init();
   /* USER CODE BEGIN 2 */
-
+  DJmotor_Init();
+  DJmotor_CAN_Init();
+  for (uint8_t i = 0; i < USE_DJNUM; i++)
+  {
+    DJmotor[i].Begin = true;
+  }
   /* USER CODE END 2 */
 
   /* Init scheduler */
